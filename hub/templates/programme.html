@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<h1>{{p.name}}</h1>
+<div class="card"><p>{{p.description}}</p>{% if p.objectives %}<h2>Objectives</h2><pre>{{p.objectives}}</pre>{% endif %}
+{% if p.eligibility %}<h2>Who can apply</h2><pre>{{p.eligibility}}</pre>{% endif %}
+{% if p.grant_amount %}<p><b>Grant: {{p.grant_amount|naira}}</b></p>{% endif %}
+<p class="mute">Opens {{p.opens_at|when or '—'}} · Closes {{p.closes_at|when or '—'}} (Nigeria time)</p></div>
+{% if p.ai_enabled %}<p class="warn">An AI tool (Claude, by Anthropic) may help assess your written answers and documents. People make the final decisions.</p>{% endif %}
+{% if winners %}<div class="card"><h2>Winners</h2>{% for w in winners %}<p><b>{{w.business or w.applicant_name}}</b>: {{w.title}} ({{w.amount|naira}})</p>{% endfor %}</div>{% endif %}
+{% if is_open(p) %}<div class="card"><h2>Before you start, have these ready</h2><ul>{% for f in fields if f.required %}<li>{{f.label}}{% if f.help %} <small>{{f.help}}</small>{% endif %}</li>{% endfor %}</ul>
+<p class="warn">Saving a draft is <b>not</b> submitting. Your application counts only after you press Submit.</p>
+{% if g.user %}<form method="post" action="{{url_for('public.apply',slug=p.slug)}}">{{m.token()}}<button>Start or continue my application</button></form>
+{% else %}<a class="btn" href="{{url_for('public.register',next=url_for('public.programme',slug=p.slug))}}">Create an account to apply</a> <a class="btn alt" href="{{url_for('public.login',next=url_for('public.programme',slug=p.slug))}}">Log in</a>{% endif %}</div>
+{% else %}<p class="mute">Applications are closed.</p>{% endif %}{% endblock %}

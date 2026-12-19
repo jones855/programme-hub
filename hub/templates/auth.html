@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<div class="card" style="max-width:420px;margin:24px auto">
+<h1>{{ {'login':'Log in','register':'Create account','forgot':'Forgot password','reset':'Choose a new password'}[mode] }}</h1>
+<form method="post">{{m.token()}}
+{% if mode=='register' %}<label for="n">Full name</label><input id="n" name="name" required value="{{request.form.name}}">
+<label for="ph">WhatsApp number</label><input id="ph" name="phone" value="{{request.form.phone}}">{% endif %}
+{% if mode!='reset' %}<label for="e">Email</label><input id="e" type="email" name="email" required value="{{request.form.email}}">{% endif %}
+{% if mode!='forgot' %}<label for="pw">Password</label><input id="pw" type="password" name="password" required {% if mode!='login' %}minlength="10"{% endif %}>{% endif %}
+<button>Continue</button></form>
+{% if mode=='login' %}<p><a href="{{url_for('public.forgot')}}">Forgot password?</a> · <a href="{{url_for('public.register',next=request.args.next)}}">Create account</a></p>
+{% if verify %}<details><summary>Did not get your confirmation email?</summary><form method="post" action="{{url_for('public.resend')}}">{{m.token()}}<label for="re">Email</label><input id="re" type="email" name="email" required><button class="alt">Send a new link</button></form></details>{% endif %}{% endif %}</div>{% endblock %}

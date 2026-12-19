@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'ops.reports')}}
+<p><a class="btn" href="?format=pdf">PDF</a> <a class="btn" href="?format=xlsx">Excel</a> <a class="btn" href="?format=csv">CSV (applicants)</a></p>
+{% for title,header,rows in sections if title!='Applications' and rows %}<div class="card scroll"><h2>{{title}}</h2><table><tr>{% for h in header %}<th>{{h}}</th>{% endfor %}</tr>{% for r in rows %}<tr>{% for v in r %}<td>{{v if v is not none}}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endfor %}{% endblock %}

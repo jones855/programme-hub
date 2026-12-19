@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'ops.messages')}}
+{% if not smtp %}<p class="warn">Email sending is not set up, so emails stay <b>queued</b>. Add SMTP settings (see README) to send them.</p>{% endif %}
+<form method="post" class="card">{{m.token()}}<button name="action" value="reminders">Remind unfinished drafts</button> <small>At most once every 2 days per person.</small></form>
+<details class="card"><summary>Write to a group</summary><form method="post">{{m.token()}}<div class="row"><div><label>To</label><select name="group"><option value="all">All submitted applicants</option><option value="shortlisted">Shortlisted</option><option value="standby">Standby</option><option value="followup">Follow-up candidates</option><option value="drafts">Drafts</option></select></div><div><label>Channel</label><select name="channel"><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select></div></div>
+<label>Subject</label><input name="subject" required><label>Message</label><textarea name="body" required>Hello {name},
+
+</textarea><button name="action" value="bulk">Create messages</button></form></details>
+<details class="card"><summary>Message templates</summary>{% for k,t in templates.items() %}<details><summary>{{k|nice}}</summary><form method="post">{{m.token()}}<input type="hidden" name="key" value="{{k}}"><input name="subject" value="{{t[0]}}" aria-label="Subject"><textarea name="body" aria-label="Body">{{t[1]}}</textarea><button name="action" value="template">Save</button></form></details>{% endfor %}</details>
+<div class="card">{% for x in rows %}<div style="border-bottom:1px solid var(--line);padding:8px 0">{{m.tag(x.status)}} <b>{{x.subject}}</b><br><small>{{x.channel}} to {{x.recipient}} · {{x.created|when}} {{x.error}}</small>
+<details><summary>Open</summary><pre>{{x.body}}</pre></details><form method="post" class="row">{{m.token()}}<input type="hidden" name="id" value="{{x.id}}">
+{% if x.channel=='whatsapp' %}<a class="btn" href="{{wa(x)}}" target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>{% endif %}
+{% if x.status!='sent' %}<button class="alt" name="action" value="mark_sent">Mark sent</button>{% if x.channel=='email' and smtp %}<button class="alt" name="action" value="retry">Send now</button>{% endif %}{% endif %}
+<div><input name="response" placeholder="Record their reply" value="{{x.response}}" aria-label="Reply"></div><button class="alt" name="action" value="response">Save reply</button></form></div>{% else %}<p>No messages yet.</p>{% endfor %}</div>{% endblock %}

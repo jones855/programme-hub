@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HUB_PROXY: "1"
+      HUB_HTTPS: "1"
+    volumes:
+      - hubdata:/data
+    expose:
+      - "8000"          # reachable only by Caddy, never from the internet
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  hubdata:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'admin.dashboard')}}
+{% if p.historical_note %}<p class="warn">{{p.historical_note}}</p>{% endif %}
+<div class="grid"><div class="stat"><b>{{total}}</b>Started</div><div class="stat"><b>{{submitted}}</b>Submitted</div><div class="stat"><b>{{drafts}}</b>Drafts</div><div class="stat"><b>{{rate}}%</b>Completion</div></div>
+<div class="card"><h2>By status</h2>{% for s,n in counts.items() %}<a href="{{url_for('admin.applications',pid=p.id,status=s)}}">{{s|nice}}: {{n}}</a><br>{% else %}<p class="mute">No applications yet.</p>{% endfor %}</div>
+<div class="card"><h2>Needs attention</h2>{% for k,v in todo.items() %}<p>{{k}}: <b>{{v}}</b></p>{% endfor %}</div>
+<div class="card"><h2>Public page</h2><a href="{{url_for('public.programme',slug=p.slug)}}">{{config.BASE_URL}}{{url_for('public.programme',slug=p.slug)}}</a></div>{% endblock %}

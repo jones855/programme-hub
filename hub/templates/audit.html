@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'ops.audit_log')}}<div class="card scroll"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>{% for r in rows %}<tr><td>{{r.created|when}}</td><td>{{r.name or 'System/public'}}</td><td>{{r.action}}</td><td>{{r.detail}}</td></tr>{% endfor %}</table></div>{% endblock %}

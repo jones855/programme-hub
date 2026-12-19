@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<h1>{{title}}</h1>
+<details class="card"><summary>Read the application</summary>{{m.answers(fields,values,files,hide_contacts)}}</details>
+<form method="post" class="card">{{m.token()}}{% if locked %}<p class="warn">Scoring is closed. It opens when the organiser opens scoring and marks this venture as attended.</p>{% endif %}
+{% for c in criteria %}<label for="c{{c.id}}">{{c.name}} (0–{{c.max_score}})</label><small>{{c.guidance}}</small><input id="c{{c.id}}" name="c{{c.id}}" type="number" step="0.5" min="0" max="{{c.max_score}}" required inputmode="decimal" value="{{request.form.get('c%d'|format(c.id), saved.get(c.id,''))}}" {{'disabled' if locked}}>{% endfor %}
+<p><b>Total: <span id="total">0</span></b></p><label>Comment</label><textarea name="comment" {{'disabled' if locked}}>{{comment}}</textarea>{% if not locked %}<button>Submit score</button>{% endif %}</form>
+{% endblock %}

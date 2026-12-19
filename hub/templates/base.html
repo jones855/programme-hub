@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Programme Hub{% endblock %}</title><link rel="stylesheet" href="{{url_for('static',filename='app.css')}}"></head><body>
+<header><a class="grow" href="{{url_for('public.home')}}">Programme Hub</a>
+{% if g.user %}{% if has_reviews() %}<a href="{{url_for('admin.my_reviews')}}">My reviews</a>{% endif %}<span>{{g.user.name}}</span>
+<form method="post" action="{{url_for('public.logout')}}"><input type="hidden" name="csrf" value="{{csrf_token()}}"><button>Log out</button></form>
+{% else %}<a href="{{url_for('public.login')}}">Log in</a><a href="{{url_for('public.register')}}">Create account</a>{% endif %}</header>
+<main>{% for m in get_flashed_messages() %}<div class="flash" role="alert">{{m}}</div>{% endfor %}
+{% block body %}{% endblock %}</main><script src="{{url_for('static',filename='app.js')}}" defer></script></body></html>

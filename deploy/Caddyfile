@@ -1,0 +1,7 @@
+{$HUB_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 260MB
+	}
+	reverse_proxy app:8000
+}

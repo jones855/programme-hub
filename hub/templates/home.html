@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}
+{% if mine %}<div class="card"><h2>My applications</h2>{% for a in mine %}<p><a href="{{url_for('public.application',aid=a.id)}}">{{a.programme}}</a> {{m.tag(a.status)}}</p>{% endfor %}</div>{% endif %}
+{% if judging %}<div class="card"><h2>Judging</h2>{% for j in judging %}<p><a href="{{url_for('judging.desk',pid=j.programme_id)}}">{{j.programme}}: score pitches</a></p>{% endfor %}</div>{% endif %}
+{% if staff or (g.user and g.user.is_super) %}<div class="card"><h2>Manage</h2>
+{% for p in staff %}{% set r = roles(p.id) %}<p><a href="{{url_for('admin.dashboard' if r.intersection(['admin','lead','member']) else 'ops.mentorship',pid=p.id)}}">{{p.name}}</a> {{m.tag(p.status)}}</p>{% endfor %}
+{% if g.user.is_super %}<a class="btn" href="{{url_for('admin.new_programme')}}">New programme</a>{% endif %}</div>{% endif %}
+<h1>Programmes</h1>{% for p in programmes %}<div class="card"><h2><a href="{{url_for('public.programme',slug=p.slug)}}">{{p.name}}</a></h2>
+<p class="mute">{{p.org}}</p><p>{{p.description}}</p>{{m.tag('open' if is_open(p) else ('completed' if p.status=='completed' else 'closed'))}}</div>
+{% else %}<p class="mute">No programmes are published yet.</p>{% endfor %}{% endblock %}

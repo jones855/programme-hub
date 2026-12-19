@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<h1>My reviews</h1><div class="card">{% for r in rows %}<p><a href="{{url_for('admin.review',aid=r.id)}}">{{r.business or r.applicant_name}}</a> · {{r.programme}} · {{'done' if r.submitted_at else 'pending'}}</p>{% else %}<p>Nothing assigned to you.</p>{% endfor %}</div>{% endblock %}

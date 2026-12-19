@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<div class="card"><h1>Invitation to judge {{p.name}}</h1><p>Dear {{j.name}}, you are invited to score live pitches independently against a set rubric.</p>
+{% if j.status=='accepted' %}<p>You are confirmed. <a href="{{url_for('judging.desk',pid=p.id)}}">Open my judging desk</a> (log in as {{j.email}}).</p>
+{% else %}{% if j.status=='declined' %}<p class="warn">You previously declined. You can still accept.</p>{% endif %}
+<form method="post">{{m.token()}}{% if needs_password %}<label>Choose a password for your judge account ({{j.email}}), at least 10 characters</label><input type="password" name="password" minlength="10" autocomplete="new-password">{% elif not signed_in %}<p>You will be asked to log in as {{j.email}}.</p>{% endif %}
+<button name="answer" value="accepted">Accept</button> <button class="alt" name="answer" value="declined" formnovalidate>Decline</button></form>{% endif %}</div>{% endblock %}

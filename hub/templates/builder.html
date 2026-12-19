@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'admin.builder')}}
+{% for f in fields + [None] %}<details class="card" {{'open' if not f and not fields}}><summary>{% if f %}{{f.position}}. {{f.label}} <small>{{f.type}}{{', required' if f.required}}</small>{% else %}+ Add a question{% endif %}</summary>
+<form method="post">{{m.token()}}<input type="hidden" name="id" value="{{f.id if f}}">
+<label>Question</label><input name="label" required value="{{f.label if f}}"><div class="row">
+<div><label>Type</label><select name="type">{% for t in types %}<option {{'selected' if f and f.type==t}}>{{t}}</option>{% endfor %}</select></div>
+<div><label>Order</label><input name="position" type="number" value="{{f.position if f else fields|length+1}}"></div>
+<div><label>Max upload MB</label><input name="max_mb" type="number" value="{{f.max_mb if f else 10}}"></div></div>
+<label>Help text</label><input name="help" value="{{f.help if f}}"><label>Choices (one per line)</label><textarea name="options">{{f.options if f}}</textarea>
+<div class="row"><div><label>Show only if question</label><select name="show_if_field"><option value="">Always show</option>{% for o in fields if not f or o.id!=f.id %}<option value="{{o.id}}" {{'selected' if f and f.show_if_field==o.id}}>{{o.label}}</option>{% endfor %}</select></div>
+<div><label>…has this answer</label><input name="show_if_value" value="{{f.show_if_value if f}}"></div>
+<div><label>Fills applicant record</label><select name="map_to"><option value="">No</option>{% for k in ['applicant_name','business','email','phone','location','category'] %}<option value="{{k}}" {{'selected' if f and f.map_to==k}}>{{k|nice}}</option>{% endfor %}</select></div></div>
+<label class="inline"><input type="checkbox" name="required" value="1" {{'checked' if f and f.required}}>Required</label>
+<button name="action" value="save">Save</button> {% if f %}<button class="alt" name="action" value="archive" formnovalidate>Remove question</button>{% endif %}</form></details>{% endfor %}{% endblock %}

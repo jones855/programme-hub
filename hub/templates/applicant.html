@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'admin.applications')}}
+<h2>{{a.business or a.applicant_name}} {{m.tag(a.status)}}</h2><p class="mute">{{a.applicant_name}} · submitted {{a.submitted_at|when or '—'}}</p>
+<div class="card"><form method="post">{{m.token()}}<div class="row"><div><label>Email</label><input name="email" value="{{a.email}}"></div><div><label>Phone</label><input name="phone" value="{{a.phone}}"></div><div><label>Location</label><input name="location" value="{{a.location}}"></div></div><label>Team note</label><textarea name="admin_note">{{a.admin_note}}</textarea><button>Save</button></form></div>
+<div class="card"><h2>Answers</h2>{{m.answers(fields,values,files)}}</div>
+{% if p.ai_enabled %}<div class="card"><h2>AI suggestion</h2>
+{% if mark and mark.status=='done' %}<p><b>{{mark.total}} out of {{mark.data.rows|sum(attribute='max')}}</b> <small>{{mark.model}} · {{mark.created|when}}</small></p><p>{{mark.data.summary}}</p>
+<div class="scroll"><table>{% for r in mark.data.rows %}<tr><td>{{r.name}}</td><td>{{r.score}}/{{r.max}}</td><td>{{r.reason}}</td></tr>{% endfor %}</table></div>
+{% if mark.data.flags %}<div class="warn"><b>Check these yourself</b>{% for f in mark.data.flags %}<br>{{f}}{% endfor %}</div>{% endif %}
+{% elif mark and mark.status=='pending' %}<p>Marking now. Refresh in a minute. If it stays like this, press the button again.</p>
+{% elif mark %}<p class="warn">Marking failed: {{mark.data.error}}</p>{% else %}<p class="mute">Not marked yet.</p>{% endif %}
+{% if a.status!='draft' and not a.imported and 'admin' in roles(p.id) %}<form method="post" action="{{url_for('admin.ai_one',pid=p.id,aid=a.id)}}">{{m.token()}}<button>{{'Mark again' if mark else 'Mark with AI'}}</button></form>{% endif %}</div>{% endif %}
+<div class="card"><h2>Reviews</h2>{% for r in reviews %}<p><b>{{r.name}}</b>: {{r.total if r.submitted_at else 'pending'}}<br><small>{{r.comment}}</small></p>{% else %}<p class="mute">No reviewers assigned.</p>{% endfor %}</div>
+<div class="card"><h2>Communication history</h2>{% for x in messages %}<p>{{m.tag(x.status)}} {{x.channel}} · {{x.created|when}} · {{x.subject}}{% if x.response %}<br>Response: {{x.response}}{% endif %}</p>{% else %}<p class="mute">Nothing sent yet.</p>{% endfor %}</div>{% endblock %}

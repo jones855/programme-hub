@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'judging.results')}}
+{% if p.results_approved_at %}<p class="flash">Approved {{p.results_approved_at|when}}. {{'Published.' if p.results_published else 'Not yet published.'}}</p>{% endif %}
+{% if warnings and not p.results_approved_at %}<div class="warn"><b>Check before approving</b>{% for w in warnings %}<br>{{w}}{% endfor %}</div>{% endif %}
+{% for e,rows in tables %}<div class="card scroll"><h2>{{e.name}}</h2><table><tr><th>Rank</th><th>Venture</th><th>Average</th><th>Judge scores</th></tr>
+{% for r in rows %}<tr><td>{{r.rank or '—'}}{{' (tie)' if r.tie}}</td><td>{{r.business or r.applicant_name}}</td><td>{{r.average if r.average is not none else 'no scores'}}</td><td>{% for s in sheets if s.pitch_id==r.pitch_id %}{{s.name}}: {{s.total}}{% if s.comment %} <small>({{s.comment}})</small>{% endif %}<br>{% endfor %}</td></tr>{% endfor %}</table></div>{% endfor %}
+{% if 'admin' in roles(p.id) %}<form method="post" class="card">{{m.token()}}<label>Note (required if there are warnings)</label><input name="note">
+{% if not p.results_approved_at %}<button name="action" value="approve">Approve results and lock scoring</button>{% else %}<button name="action" value="publish">Publish winners</button> <button class="alt" name="action" value="reopen">Reopen</button>{% endif %}
+<p class="mute">Publishing shows the recorded awards on the public page. Add winners under Awards first.</p></form>{% endif %}{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<h1>New programme</h1><div class="card"><form method="post">{{m.token()}}
+<label>Organisation</label><input name="org" required value="Light and Skills Community"><label>Programme name</label><input name="name" required placeholder="Fuel Your Dream 2027">
+<label class="inline"><input type="checkbox" name="preset" value="1" checked>Start with the Fuel Your Dream form and both scoring rubrics</label><button>Create</button></form></div>{% endblock %}

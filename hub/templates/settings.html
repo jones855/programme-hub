@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}{{m.tabs(p,'admin.settings')}}<div class="card"><form method="post">{{m.token()}}
+<label>Name</label><input name="name" value="{{p.name}}"><label>Description</label><textarea name="description">{{p.description}}</textarea>
+<label>Objectives</label><textarea name="objectives">{{p.objectives}}</textarea><label>Eligibility</label><textarea name="eligibility">{{p.eligibility}}</textarea>
+<div class="row"><div><label>Grant (₦)</label><input name="grant_amount" inputmode="numeric" value="{{p.grant_amount}}"></div>
+<div><label>Opens</label><input type="datetime-local" name="opens_at" value="{{p.opens_at}}"></div><div><label>Closes</label><input type="datetime-local" name="closes_at" value="{{p.closes_at}}"></div>
+<div><label>Stage</label><select name="status">{% for s in ['draft','open','closed','completed'] %}<option value="{{s}}" {{'selected' if p.status==s}}>{{s|nice}}</option>{% endfor %}</select></div></div>
+<button>Save</button></form></div>
+<div class="card"><h2>AI marking: <span class="tag">{{'ON' if p.ai_enabled else 'OFF'}}</span></h2>
+<p>When on, you can ask AI (Claude) to suggest scores for submitted applications using your review rubric. It reads written answers and PDF, Word (.docx) or image uploads, not videos. Names, contacts, age group and location fields are not sent, but documents are sent as uploaded. Your team makes the decisions.</p>
+{% if not has_key %}<p class="warn">No API key found yet. Put your Claude API key in <code>data/api_key.txt</code> or the ANTHROPIC_API_KEY setting.</p>{% endif %}
+<form method="post" action="{{url_for('admin.ai_switch',pid=p.id)}}">{{m.token()}}<button name="ai" value="{{'off' if p.ai_enabled else 'on'}}">Switch {{'off' if p.ai_enabled else 'on'}}</button></form></div>{% endblock %}

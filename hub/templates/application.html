@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m %}{% block body %}<h1>{{p.name}}: my application</h1>
+<p>Status: {{m.tag(a.status)}}</p>
+{% if a.status=='draft' %}<div class="card"><b>{{percent}}% complete</b><progress max="100" value="{{percent}}"></progress>
+{% if missing %}<p>Still required: {{missing|join(', ')}}</p>{% else %}<p>Everything required is filled in. Press <b>Submit</b> to finish.</p>{% endif %}
+<p class="warn">Not submitted yet. Closes {{p.closes_at|when or 'soon'}}.</p></div>{% endif %}
+{% for x in pitches %}<div class="card"><h2>Pitch: {{x.event}}</h2><p>{{x.starts_at|when}} · {{x.venue}} {{x.slot}}</p><p>{{m.tag(x.status)}}</p>
+{% if x.status in ('invited','confirmed','declined') %}<form method="post" action="{{url_for('public.respond',pitch_id=x.id)}}">{{m.token()}}
+<div class="row"><div><label>Can you attend?</label><select name="answer"><option value="confirmed">Yes, I confirm</option><option value="declined">No, I cannot</option></select></div>
+<div><label>How</label><select name="mode"><option value="physical">In person</option><option value="virtual" {{'selected' if x.mode=='virtual'}}>Virtually</option></select></div></div>
+<label>Travel needs or notes</label><input name="travel_note" value="{{x.travel_note}}"><button>Send answer</button></form>{% endif %}</div>{% endfor %}
+{% for w in awards %}<div class="card"><h2>{{w.title}}: {{w.amount|naira}}</h2><p>{{m.tag(w.status)}} {{w.payment_ref}}</p>
+{% if w.status=='paid' and not w.confirmed %}<form method="post" action="{{url_for('public.confirm_award',award_id=w.id)}}">{{m.token()}}<button>I confirm I received this</button></form>{% elif w.confirmed %}<p>Receipt confirmed.</p>{% endif %}</div>{% endfor %}
+{% if classes %}<div class="card"><h2>My business classes</h2>{% for s in classes %}<p><b>{{s.title}}</b> {{s.starts_at|when}} {% if s.link.startswith(('http://','https://')) %}<a href="{{s.link}}" target="_blank" rel="noopener noreferrer">Join</a>{% else %}{{s.link}}{% endif %}</p>{% endfor %}</div>{% endif %}
+<div class="card">{% if editable %}<form method="post" enctype="multipart/form-data" data-conditional>{{m.token()}}
+{% for f in fields %}{% set v=values.get(f.id,'') %}{% set id='f%d'|format(f.id) %}
+<div data-field="{{f.id}}" {% if f.show_if_field %}data-if="f{{f.show_if_field}}" data-val="{{f.show_if_value}}"{% endif %}>
+<label for="{{id}}">{{f.label}}{% if f.required %} *{% endif %}</label>{% if f.help %}<small>{{f.help}}</small>{% endif %}
+{% if f.type=='textarea' %}<textarea id="{{id}}" name="{{id}}">{{v}}</textarea>
+{% elif f.type=='select' %}<select id="{{id}}" name="{{id}}"><option value="">Choose…</option>{% for o in options(f) %}<option {{'selected' if o==v}}>{{o}}</option>{% endfor %}</select>
+{% elif f.type=='radio' %}{% for o in options(f) %}<label class="inline"><input type="radio" name="{{id}}" value="{{o}}" {{'checked' if o==v}}>{{o}}</label>{% endfor %}
+{% elif f.type=='multiselect' %}{% for o in options(f) %}<label class="inline"><input type="checkbox" name="{{id}}" value="{{o}}" {{'checked' if o in v.split('\n')}}>{{o}}</label>{% endfor %}
+{% elif f.type=='consent' %}<label class="inline"><input id="{{id}}" type="checkbox" name="{{id}}" value="yes" {{'checked' if v}}>Yes, I agree</label>
+{% elif f.type in ('file','video') %}{% if f.id in files %}<p>Uploaded: <a href="{{url_for('public.download',fid=files[f.id].id)}}">{{files[f.id].original}}</a></p>{% endif %}
+<input type="file" name="{{id}}_file" aria-label="{{f.label}} file" accept="{{'video/*' if f.type=='video' else '.pdf,.doc,.docx,.jpg,.jpeg,.png'}}"><small>Up to {{f.max_mb}} MB</small>
+{% if f.type=='video' %}<input id="{{id}}" name="{{id}}" type="url" placeholder="…or paste a video link (https://)" value="{{v}}">{% endif %}
+{% else %}<input id="{{id}}" name="{{id}}" type="{{ {'email':'email','phone':'tel','date':'date'}.get(f.type,'text') }}" value="{{v}}">{% endif %}</div>{% endfor %}
+<p><button name="action" value="save" class="alt" formnovalidate>Save draft</button> <button name="action" value="submit">Submit application</button></p></form>
+{% else %}{{m.answers(fields,values,files)}}{% endif %}</div>{% endblock %}
